@@ -99,7 +99,9 @@ public static partial class Tokenizer {
         text = CodeBlock.Replace(text, m => {
             var lines = m.Groups[1].Value.Split('\n');
             for (int i = 0; i < lines.Length; i++) {
-                int com = Math.Max(lines[i].IndexOf("//"), lines[i].IndexOf("#"));
+                int slashComment = lines[i].IndexOf("//", StringComparison.Ordinal);
+                int hashComment = lines[i].IndexOf('#');
+                int com = slashComment < 0 ? hashComment : hashComment < 0 ? slashComment : Math.Min(slashComment, hashComment);
                 lines[i] = (com >= 0 ? lines[i][..com] : lines[i]).Replace(".", " dot ") + (com >= 0 ? lines[i][com..] : "");
             }
             return string.Join("\n", lines);
